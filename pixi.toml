@@ -46,12 +46,14 @@ charset-normalizer = ">=3.3.2,<4.0.0"
 greenlet = ">=3.0.3,<4.0.0"
 # Raised: a medium-severity advisory affects idna below 3.15
 idna = ">=3.15,<4.0"
-igrafx-mining-sdk = ">=2.38.1,<3.0.0"
+# Floor raised to the release that carries requests 2.34.2 and
+# python-dotenv 1.2.4. 2.38.1 pinned requests==2.32.5, which blocked the
+# requests bump below; the three must move in one commit.
+igrafx-mining-sdk = ">=2.39.0,<3.0.0"
 networkx = ">=3.3.0,<3.6.1"
-# HELD at 1.2.2: igrafx-mining-sdk 2.38.1 (the newest on PyPI) pins
-# python-dotenv==1.2.2 exactly, so a higher floor is unresolvable here.
-# Raise to >=1.2.4 once the SDK publishes the release that moves it.
-python-dotenv = ">=1.2.2,<2.0.0"
+# Raised with the igrafx-mining-sdk floor: 2.39.0 pins python-dotenv==1.2.4
+# exactly, so this floor and that floor have to move together.
+python-dotenv = ">=1.2.4,<2.0.0"
 sqlalchemy = ">=2.0.48,<3.0.0"
 toml = ">=0.10.2,<1.0.0"
 typing-extensions = ">=4.11.0,<5.0.0"
@@ -78,14 +80,13 @@ pixi-pycharm = ">=0.0.8,<0.0.9"
 py4j = ">=0.10.9.9,<0.11"
 pandas = ">=2.0.3,<2.1.0"
 pydruid = "0.6.9.*"
-# HELD at 2.32.5 despite the medium-severity advisory fixed in 2.33.0:
-# igrafx-mining-sdk 2.38.1 (the newest on PyPI) pins requests==2.32.5
-# exactly, and pixi resolves conda before pypi, so pinning 2.34.2 here makes
-# the workspace unresolvable. Bump to 2.34.2.* together with the SDK floor
-# once the SDK publishes the release that moves to 2.34.2.
-requests = "2.32.5.*"
-# Bumped: four high-severity advisories affect everything below 2.8.0.
-# Within igrafx-mining-sdk 2.38.1's urllib3 >=2.5.0,<3.0.0 range.
+# Bumped: a medium-severity advisory (GHSA-gc5v-m9x4-r6x2) affects
+# everything below 2.33.0. Matches the requests==2.34.2 that
+# igrafx-mining-sdk 2.39.0 pins exactly; pixi resolves conda before pypi,
+# so this value has to equal the SDK's or the workspace will not resolve.
+requests = "2.34.2.*"
+# Six high-severity advisories affect everything below 2.8.0.
+# igrafx-mining-sdk 2.39.0 now requires >=2.8.0,<3.0.0 itself.
 urllib3 = "2.8.0.*"
 
 

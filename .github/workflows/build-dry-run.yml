@@ -72,9 +72,14 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       # The only output. Not a release, not a Pages deployment.
+      #
+      # Short retention on purpose: this output is ~1.5 GB (it bundles a conda
+      # channel per platform), so a week of it on every PR run would eat the
+      # account's Actions storage. It exists to be installed and smoke-tested
+      # straight after the run, not archived.
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: knime-extension-dry-run
           path: release/**
-          retention-days: 7
+          retention-days: 2

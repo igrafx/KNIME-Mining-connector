@@ -247,12 +247,18 @@ When triggered, the workflow performs the following steps:
 
 ### How to release a new version
 
-1. Update the version number in `knime.yml`.
+1. Update the version number in **both** `knime.yml` and `pixi.toml`. They must
+   match. The release workflow does *not* derive the version from the tag, so a
+   tag alone will publish an extension that still declares the old version, and
+   KNIME keys update detection off the extension version -- users would not be
+   offered the update.
 2. Commit your changes and merge to the target branch.
-3. Create and push a tag:
+3. Create and push a tag. The tag must be a bare `X.Y.Z`, with **no** `v`
+   prefix: the workflow only triggers on `[0-9]+.[0-9]+.[0-9]+`, so a tag like
+   `v1.4.7` runs nothing and publishes nothing.
    ```bash
-   git tag v1.4.0
-   git push origin v1.4.0
+   git tag 1.4.7
+   git push origin 1.4.7
    ```
 4. The workflow runs automatically. Monitor it under the **Actions** tab on GitHub.
 5. Once complete, verify:

@@ -23,34 +23,14 @@ jobs:
           fetch-depth: 0
 #          persist-credentials: false
 
-      - name: Ensure origin remote exists
-        run: |
-          if git remote | grep -q '^origin$'; then
-            git remote remove origin
-          fi
-          git remote add origin https://github.com/igrafx/KNIME-Mining-connector.git
-
-      - name: Set up Pixi
-        run: |
-          curl -fsSL https://pixi.sh/install.sh | bash
-          echo "$HOME/.pixi/bin" >> $GITHUB_PATH
-
-# Cache pixi so it doesn't need to be reinstalled on every run
-      - name: Cache Pixi
-        uses: actions/cache@v4
-        with:
-          path: ~/.pixi
-          key: ${{ runner.os }}-pixi-${{ hashFiles('pixi.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-pixi-
-
+      # Setup and build are shared with the dry run
+      # (.github/workflows/build-dry-run.yml) via a composite action, so the
+      # two cannot drift apart. That action only builds; every publishing step
+      # below stays here, in the workflow that tags trigger.
       - name: Build KNIME extension
-        run: |
-          pixi run build ./release
-
-      # Check if the release folder exists so the job fails early if the build didn't output anything
-      - name: Check release folder
-        run: test -d release || (echo "Release folder not found!" && exit 1)
+        uses: ./.github/actions/build-extension
+        with:
+          output-dir: ./release
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

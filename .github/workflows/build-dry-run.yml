@@ -1,0 +1,85 @@
+name: Build dry run
+
+# Rehearses the release build WITHOUT publishing anything.
+#
+# release.yml has exactly one path: push a tag and it builds and deploys to the
+# public GitHub Pages update site in the same run. That meant the only way to
+# find out whether the extension still packages was to ship it. This workflow is
+# the other half of narrowing that trigger: a way to test without tagging.
+#
+# It is deliberately incapable of publishing, structurally rather than by an
+# `if:` that someone could get wrong later:
+#   * no softprops/action-gh-release    -> cannot create a release
+#   * no actions/upload-pages-artifact  -> cannot feed the Pages deployment
+#   * no actions/deploy-pages           -> cannot touch the update site
+#   * no deploy job at all
+#   * permissions: contents: read       -> the token cannot write anything
+# The build output is uploaded as a workflow artifact and goes nowhere else.
+#
+# Keep this in step with release.yml by changing the shared composite action
+# (.github/actions/build-extension), never by editing one workflow's steps.
+
+on:
+  # Run by hand from the Actions tab. Note GitHub only offers this once the
+  # workflow file is on the default branch (master), so on a feature branch the
+  # pull_request trigger below is what actually exercises it.
+  workflow_dispatch:
+
+  # Runs on pull requests, limited to the paths that can change the build, so a
+  # docs-only PR does not pay for a full Maven build.
+  pull_request:
+    paths:
+      - 'pixi.toml'
+      - 'pixi.lock'
+      - 'knime.yml'
+      - 'src/**'
+      - 'LICENSE.TXT'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/build-dry-run.yml'
+      - '.github/actions/build-extension/**'
+
+# Read-only. This workflow must never be able to publish.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (no publish)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          # Same as the release build: the bundler derives timestamps from git
+          # history, so it needs the full history, not a shallow clone.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build KNIME extension
+        uses: ./.github/actions/build-extension
+        with:
+          output-dir: ./release
+
+      - name: Summarise what was built
+        run: |
+          echo "### Build dry run succeeded" >> "$GITHUB_STEP_SUMMARY"
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo "Extension version declared in the built feature:" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          find ./release -name 'feature.xml' -exec grep -H 'version=' {} \; | head -5 >> "$GITHUB_STEP_SUMMARY" || true
+          find ./release -name '*.jar' | head -20 >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      # The only output. Not a release, not a Pages deployment.
+      #
+      # Short retention on purpose: this output is ~1.5 GB (it bundles a conda
+      # channel per platform), so a week of it on every PR run would eat the
+      # account's Actions storage. It exists to be installed and smoke-tested
+      # straight after the run, not archived.
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: knime-extension-dry-run
+          path: release/**
+          retention-days: 2

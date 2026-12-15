@@ -2,8 +2,15 @@ name: iGrafx Mining Knime Extension Build and Release
 
 on:
   push:
+    # Version tags only. Any tag matching this builds the extension and
+    # redeploys the PUBLIC GitHub Pages update site immediately -- there is no
+    # dry run and no approval step -- so a pattern of '*' meant no tag of any
+    # kind could be pushed without publishing to users. Every release tag to
+    # date is a bare X.Y.Z (1.2.1 through 1.4.6), all of which still match.
+    # Note the tag must NOT be v-prefixed: 'v1.4.7' does not match and would
+    # silently publish nothing.
     tags:
-      - '*'   # Trigger on any tag
+      - '[0-9]+.[0-9]+.[0-9]+'
 
 jobs:
   build-and-release:
